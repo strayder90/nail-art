@@ -2,7 +2,7 @@
 
 A modern, luxurious Nail Art Studio website designed to showcase beauty, creativity, and elegance. Featuring a stunning black and purple aesthetic, responsive design, manicure services, nail art gallery, customer testimonials, and easy appointment booking. Built to deliver a premium beauty experience with every detail.
 
-Live: https://nail-art-24ce8.web.app
+Live: https://nail-art-97.web.app
 
 Built with Astro, Tailwind and TypeScript, with React for interactive parts.
 

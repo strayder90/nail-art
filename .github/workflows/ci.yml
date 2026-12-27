@@ -93,9 +93,9 @@ jobs:
     timeout-minutes: 10
     environment:
       name: production
-      url: https://nail-art-24ce8.web.app
+      url: https://nail-art-97.web.app
     env:
-      SITE_URL: https://nail-art-24ce8.web.app
+      SITE_URL: https://nail-art-97.web.app
       FIREBASE_CLI: firebase-tools@16.0.1
     steps:
       - *checkout
