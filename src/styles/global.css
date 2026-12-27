@@ -1,7 +1,85 @@
 @import 'tailwindcss';
 
 @theme {
-  --color-night: #0b0710;
-  --color-pearl: #f4eefb;
-  --color-orchid: #b57bff;
+  --color-night: #08050d;
+  --color-pearl: #f8f4fc;
+  --color-mist: #bdb1ca;
+  --color-lilac: #dcb8ff;
+  --color-orchid: #b968f0;
+  --color-violet: #8b3fd1;
+}
+
+:root {
+  color-scheme: dark;
+  background: var(--color-night);
+  color: var(--color-pearl);
+  font-family: var(--font-rosario);
+  font-variant-numeric: lining-nums;
+  scroll-padding-top: 104px;
+}
+main { display:block; outline:none; overflow-x:clip }
+:focus-visible { outline:3px solid var(--color-lilac); outline-offset:4px }
+.wrap { width:min(87%,1220px); margin-inline:auto }
+@media (max-width:700px) { .wrap { width:90% } }
+.script { font-family:var(--font-allison); -webkit-text-stroke:.011em currentColor }
+h1, h2 { font-family:var(--font-noto); font-weight:400; text-wrap:balance }
+.skip { position:fixed; z-index:20; top:8px; left:8px; padding:12px 18px; border-radius:12px; background:var(--color-pearl); color:var(--color-night); translate:0 -80px }
+.skip:focus { translate:0 }
+
+.icon { flex:none; width:22px; height:22px; fill:none; stroke:currentColor; stroke-width:1.5; stroke-linecap:round; stroke-linejoin:round }
+.icon .solid { fill:currentColor; stroke:none }
+
+.button {
+  position:relative; overflow:hidden; display:inline-flex; align-items:center; justify-content:center; gap:10px;
+  min-height:48px; padding:0 24px; border-radius:99px; cursor:pointer; white-space:nowrap;
+  font-weight:600; color:#150a20; background:linear-gradient(100deg,#c07cf0,#a964e4);
+  box-shadow:0 0 22px #a855f759, inset 0 1px #ffffff66; transition:translate .25s, box-shadow .25s;
+}
+.button .icon { width:20px; height:20px; transition:translate .25s }
+.button:hover { translate:0 -2px; box-shadow:0 4px 34px #a855f7a6, inset 0 1px #ffffff66 }
+.button:hover .arrow { translate:4px }
+/* A strip of light runs over the button. */
+.button::after { content:''; position:absolute; inset:0; background:linear-gradient(105deg,transparent 35%,#ffffff8c 50%,transparent 65%); translate:-110% }
+.button:hover::after { translate:110%; transition:translate .7s }
+.round {
+  display:grid; place-items:center; width:46px; height:46px; border-radius:50%; cursor:pointer; color:var(--color-lilac);
+  border:1px solid #b968f080; background:#140a20b3; transition:background .25s, box-shadow .25s;
+}
+.round:hover { background:#2a1442; box-shadow:0 0 18px #a855f780 }
+
+.line-heading { display:flex; align-items:center; justify-content:center; gap:20px; font-size:clamp(1.6rem,2.5vw,2.1rem); line-height:1.2; text-align:center }
+.line-heading::before, .line-heading::after { content:''; height:1px; width:min(16%,190px); background:linear-gradient(90deg,transparent,var(--color-orchid)) }
+.line-heading::after { scale:-1 1 }
+
+.card {
+  border-radius:20px; border:1px solid #9a7bb84d; background:linear-gradient(160deg,#1a1026d9,#0c0713e6);
+  transition:translate .35s, border-color .35s, box-shadow .35s;
+}
+.card:hover { translate:0 -6px; border-color:var(--color-orchid); box-shadow:0 14px 40px #7c2bc759, inset 0 0 30px #a855f71f }
+.card:hover .icon { filter:drop-shadow(0 0 9px var(--color-orchid)) }
+
+/* Cut-outs from the design that decorate the page. */
+.decor { position:absolute; pointer-events:none; user-select:none; max-width:none }
+
+@keyframes appear { from { opacity:0 } }
+@keyframes rise { from { opacity:0; transform:translateY(46px) scale(.97) } }
+@keyframes sway { 50% { transform:translate(var(--dx,14px),var(--dy,22px)) rotate(var(--turn,16deg)) } }
+@keyframes silk { 50% { transform:translate3d(var(--dx,1.5%),-1.5%,0) scale(1.05) } }
+@keyframes glow { 50% { opacity:.45 } }
+@keyframes heartbeat { 0%, 40%, 100% { transform:scale(1) } 12% { transform:scale(1.18) } 24% { transform:scale(.98) } 32% { transform:scale(1.1) } }
+@keyframes twinkle { 0%, 100% { transform:scale(0) rotate(0) } 50% { transform:scale(1) rotate(90deg) } }
+@keyframes draw { from { stroke-dashoffset:1 } }
+
+/* Content rises into place while it enters the screen. Browsers without support simply show it. */
+@supports (animation-timeline:view()) {
+  .reveal { animation:rise ease-out both; animation-timeline:view(); animation-range:entry 0% entry 90% }
+}
+
+@view-transition { navigation:auto }
+
+@media (prefers-reduced-motion:no-preference) {
+  :root { scroll-behavior:smooth }
+}
+@media (prefers-reduced-motion:reduce) {
+  *, ::before, ::after, ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation:none !important; transition:none !important }
 }

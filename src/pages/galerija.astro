@@ -1,0 +1,19 @@
+---
+import BookingBanner from '../components/BookingBanner.astro';
+import Smoke from '../components/Smoke.astro';
+import Works from '../components/Works.astro';
+import { studio } from '../data/studio';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="Galerija radova – Nail Studio" description="Radovi iz Nail Studija: gel nokti, trajni lak i nail art. Izaberi stil koji ti se dopada i zakaži termin." current="galerija">
+  <section class="relative isolate pt-36 pb-10">
+    <Smoke class="top-10" />
+    <div class="wrap">
+      <h1 class="text-center text-5xl sm:text-6xl">Galerija <span class="script text-orchid text-[1.45em] leading-none">radova</span></h1>
+      <p class="mx-auto mt-3 mb-10 max-w-xl text-center text-lg">Klikni na fotografiju da je uvećaš. Najnovije radove objavljujemo na <a class="text-lilac underline underline-offset-4" href={studio.instagram} target="_blank" rel="noopener">Instagramu</a>.</p>
+      <Works />
+    </div>
+  </section>
+  <BookingBanner />
+</Page>

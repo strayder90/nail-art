@@ -30,7 +30,8 @@ async function audit(page, profile, file) {
 await mkdir(directory, { recursive: true });
 const server = await preview({ server: { host: '127.0.0.1', port: 4332 } });
 try {
-  for (const page of pages) {
+  // The error page is not a page visitors look for.
+  for (const page of pages.filter((path) => path !== '/404.html')) {
     for (const profile of ['mobile', 'desktop']) {
       const name = page.replace(/\W+/g, '-').replace(/^-|-$/g, '') || 'home';
       const reports = [];

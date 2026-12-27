@@ -1,0 +1,8 @@
+---
+import { icons, type IconName } from '../data/icons';
+
+interface Props { name: IconName; class?: string }
+// The other attributes let the styles of the parent component reach the icon.
+const { name, class: className, ...attributes } = Astro.props;
+---
+<svg class:list={['icon', className]} viewBox="0 0 24 24" aria-hidden="true" {...attributes} set:html={icons[name]} />

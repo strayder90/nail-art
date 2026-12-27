@@ -1,0 +1,24 @@
+---
+import Heading from './Heading.astro';
+import Icon from './Icon.astro';
+import Works from './Works.astro';
+---
+<section id="galerija" data-section aria-labelledby="galerija-naslov">
+  <div class="wrap">
+    <Heading id="galerija-naslov">Galerija radova</Heading>
+    <div class="grid">
+      <Works limit={5}>
+        <li class="reveal"><a class="more" href="/galerija/"><span>Pogledajte još radova</span><Icon name="arrow" /></a></li>
+      </Works>
+    </div>
+  </div>
+</section>
+
+<style>
+  section { padding-block:clamp(28px,3vw,44px) }
+  .grid { margin-top:26px }
+  .more { display:flex !important; align-items:center; justify-content:center; gap:12px; min-height:110px; padding:14px; font-weight:600; background:linear-gradient(140deg,#100919 45%,#5b228f) }
+  .more span { max-width:7.5em }
+  .more .icon { color:var(--color-orchid); transition:translate .3s }
+  .more:hover .icon { translate:6px }
+</style>

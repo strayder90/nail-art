@@ -1,0 +1,65 @@
+---
+import { getImage, Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import { works } from '../data/works';
+
+interface Props { limit?: number }
+const { limit = works.length } = Astro.props;
+const shown = await Promise.all(works.slice(0, limit).map(async work => ({
+  ...work, full: (await getImage({ src: work.photo, format: 'avif', quality: 65 })).src,
+})));
+---
+<ul class="works" data-compact={limit < works.length ? '' : undefined}>
+  {shown.map(({ photo, alt, full, focus }) => (
+    <li class="reveal">
+      <a href={full} data-work aria-label={`Uvećaj: ${alt}`}>
+        <Image src={photo} alt={alt} format="avif" quality={60} widths={[260, 400, 640]} style={`object-position:${focus}`} sizes={limit < works.length ? '(max-width: 1040px) 45vw, 200px' : '(max-width: 1040px) 45vw, 300px'} />
+      </a>
+    </li>
+  ))}
+  <slot />
+</ul>
+
+<dialog aria-label="Galerija radova">
+  <button class="round close" data-close aria-label="Zatvori"><Icon name="close" /></button>
+  <button class="round" data-step="-1" aria-label="Prethodna fotografija"><Icon name="left" /></button>
+  <figure><img alt="" /><figcaption aria-live="polite"></figcaption></figure>
+  <button class="round" data-step="1" aria-label="Sledeća fotografija"><Icon name="right" /></button>
+</dialog>
+
+<script>
+  import { enableLightbox } from '../scripts/lightbox';
+
+  enableLightbox(document.querySelector('dialog')!, [...document.querySelectorAll<HTMLAnchorElement>('[data-work]')]);
+</script>
+
+<style is:global>
+  .works { display:grid; grid-template-columns:repeat(4,1fr); gap:18px }
+  .works a { position:relative; display:block; height:100%; overflow:hidden; border-radius:18px; border:1px solid #9a7bb866; transition:border-color .35s, box-shadow .35s }
+  .works img { width:100%; height:100%; aspect-ratio:1; object-fit:cover; transition:scale .7s, filter .7s }
+  .works a:hover { border-color:var(--color-orchid); box-shadow:0 10px 36px #7c2bc773 }
+  .works a:hover img { scale:1.1; filter:brightness(1.12) }
+  .works a::after { content:''; position:absolute; inset:0; background:linear-gradient(115deg,transparent 40%,#f1ddff59 50%,transparent 60%); translate:-100% }
+  .works a:hover::after { translate:100%; transition:translate .9s }
+  .works[data-compact] { grid-template-columns:repeat(6,1fr); gap:10px }
+  @media (max-width:1040px) { .works { grid-template-columns:1fr 1fr } }
+  @media (max-width:1040px) { .works[data-compact] { grid-template-columns:repeat(3,1fr) } }
+  @media (max-width:600px) { .works[data-compact] { grid-template-columns:1fr 1fr } }
+</style>
+
+<style>
+  dialog { position:fixed; inset:0; width:100%; height:100%; max-width:none; max-height:none; margin:0; border:0; background:none; color:white; align-items:center; justify-content:center; gap:clamp(8px,2vw,28px); opacity:0; transition:opacity .3s, overlay .3s allow-discrete, display .3s allow-discrete }
+  dialog[open] { display:flex; opacity:1 }
+  dialog::backdrop { background:#06030af2 }
+  @starting-style { dialog[open] { opacity:0 } }
+  figure { margin:0 }
+  figure img { width:auto; max-width:min(960px,72vw); height:auto; max-height:74svh; margin-inline:auto; border-radius:22px; border:1px solid #b968f099; box-shadow:0 0 70px #8b3fd18c }
+  figcaption { margin-top:18px; text-align:center }
+  .close { position:absolute; top:18px; right:18px }
+  @media (max-width:600px) {
+    figure img { max-width:100%; max-height:66svh }
+    [data-step] { position:absolute; bottom:7svh; left:calc(50% - 60px) }
+    [data-step='1'] { left:calc(50% + 14px) }
+    dialog { padding:16px }
+  }
+</style>

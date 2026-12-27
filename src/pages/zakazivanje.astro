@@ -1,0 +1,17 @@
+---
+import BookingForm from '../components/BookingForm';
+import Smoke from '../components/Smoke.astro';
+import { studio } from '../data/studio';
+import Page from '../layouts/Page.astro';
+---
+
+<Page title="Zakaži termin – Nail Studio" description="Izaberi uslugu, dan i deo dana i pošalji zahtev za termin u Nail Studiju preko WhatsApp-a ili nas pozovi.">
+  <section class="relative isolate pt-36 pb-20">
+    <Smoke class="top-24" />
+    <div class="wrap max-w-2xl">
+      <h1 class="text-center text-5xl sm:text-6xl">Zakaži <span class="script text-orchid text-[1.45em] leading-none">termin</span></h1>
+      <p class="mt-3 mb-8 text-center text-lg">Popuni zahtev i pošalji ga preko WhatsApp-a, ili nas pozovi na <a class="text-lilac whitespace-nowrap underline underline-offset-4" href={`tel:${studio.phone}`}>{studio.phoneLabel}</a>.</p>
+      <BookingForm client:load />
+    </div>
+  </section>
+</Page>

@@ -1,0 +1,19 @@
+---
+// Soft silk drawn as many thin lines between two curves
+interface Props { flip?: boolean; class?: string }
+const { flip = false, class: className } = Astro.props;
+const from = [0, 250, 260, 90, 420, 330, 760, 150, 1100, -10, 1240, 220, 1440, 120];
+const to = [0, 330, 300, 260, 460, 150, 760, 250, 1060, 360, 1200, 60, 1440, 250];
+const count = 26;
+const lines = Array.from({ length: count }, (_, index) => {
+  const point = from.map((value, place) => Math.round(value + (to[place]! - value) * index / (count - 1)));
+  return `M${point.slice(0, 2)}C${point.slice(2, 8)}S${point.slice(10)}`;
+}).join('');
+---
+<svg class:list={['decor smoke', className]} viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true" style={flip ? 'scale:-1 1' : undefined}>
+  <path d={lines} />
+</svg>
+
+<style>
+  .smoke { left:-4%; width:108%; height:340px; z-index:-1; fill:none; stroke:var(--color-violet); stroke-width:1.2; opacity:.32; mask:linear-gradient(90deg,#000,#0004 30% 70%,#000); animation:silk 18s ease-in-out infinite }
+</style>

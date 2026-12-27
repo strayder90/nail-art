@@ -1,27 +1,39 @@
 ---
 import '../styles/global.css';
+import { Font } from 'astro:assets';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
 
 interface Props {
   title: string;
   description: string;
+  /** The navigation item to highlight. The home page finds it while scrolling. */
+  current?: string;
 }
 
-const { title, description } = Astro.props;
+const { title, description, current } = Astro.props;
 ---
 
 <!doctype html>
-<html lang="en" class="bg-night text-pearl scheme-dark">
+<html lang="sr-Latn">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="theme-color" content="#08050d" />
     <!-- Keeps the unfinished site out of search engines. Remove when the real site goes live. -->
     <meta name="robots" content="noindex" />
     <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
-    <link rel="icon" href="data:," />
+    <link rel="icon" href="/favicon.svg" />
+    <Font cssVariable="--font-noto" preload />
+    <Font cssVariable="--font-rosario" preload />
+    <Font cssVariable="--font-allison" preload />
   </head>
   <body>
-    <slot />
+    <a class="skip" href="#sadrzaj">Pređi na sadržaj</a>
+    <Header current={current} />
+    <main id="sadrzaj" tabindex="-1"><slot /></main>
+    <Footer />
   </body>
 </html>

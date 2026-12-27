@@ -1,0 +1,161 @@
+---
+import Heading from './Heading.astro';
+import Icon from './Icon.astro';
+import { bookingPath, nailColors, nailShapes, nailStyles } from '../data/studio';
+
+// Each nail is 60 × 130: the free edge is at the top and the cuticle at the bottom.
+const outlines: Record<(typeof nailShapes)[number]['id'], string> = {
+  badem: 'M9 104C9 134 51 134 51 104L51 58C51 30 39 8 30 3 21 8 9 30 9 58Z',
+  balerina: 'M9 104C9 134 51 134 51 104L50 58 41 7Q30 3 19 7L10 58Z',
+  stileto: 'M9 104C9 134 51 134 51 104L51 66C49 38 35 10 30 0 25 10 11 38 9 66Z',
+  kvadrat: 'M9 104C9 134 51 134 51 104L51 24Q51 15 42 15L18 15Q9 15 9 24Z',
+};
+// Position, turn and size of the five nails, fanned out like a hand. Accent nails also get crystals or a motif.
+const fan = [
+  { x: 22, y: 82, turn: -19, size: .95 },
+  { x: 88, y: 38, turn: -9, size: 1.12, accent: true },
+  { x: 161, y: 22, turn: 0, size: 1.24, accent: true },
+  { x: 240, y: 38, turn: 9, size: 1.12 },
+  { x: 316, y: 86, turn: 19, size: .88 },
+];
+
+// The same "random" pieces in every build
+let seed = 7;
+const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const round = (value: number) => Math.round(value * 10) / 10;
+// Glitter and foil are dense at the cuticle and thin out towards the tip.
+const height = (reach: number) => round(127 - reach * random() ** 1.7);
+// Many small round pieces in one path: a line without length and with round ends is a dot.
+const dots = (count: number, y: () => number) => Array.from({ length: count }, () => `M${round(8 + 44 * random())} ${y()}h0`).join('');
+const glitter = ([
+  ['#dfe6f5', 1, 150, 84], ['#7f8fb8', 1.2, 60, 74], ['#fff', 1.7, 44, 70], ['#3fa9c4', 2.6, 20, 62],
+  ['#b06fe0', 2.4, 16, 58], ['#ffc98a', 2, 14, 60], ['#4a78cf', 4, 7, 54], ['#5fd0c5', 3.4, 7, 56],
+] as const).map(([color, width, count, reach]) => ({ color, width, d: dots(count, () => height(reach)) }));
+const dust = dots(230, () => round(2 + 126 * random()));
+const foil = Array.from({ length: 54 }, () => {
+  const [x, y, size] = [9 + 42 * random(), height(66), 1.5 + 4.5 * random()];
+  const corners = Array.from({ length: 6 }, (_, corner) => {
+    const [angle, reach] = [corner * Math.PI / 3, size * (.45 + .75 * random())];
+    return `${round(x + reach * Math.cos(angle))} ${round(y + reach * Math.sin(angle))}`;
+  });
+  return `M${corners.join('L')}Z`;
+}).join('');
+const snowflake = Array.from({ length: 8 }, (_, arm) => `rotate(${arm * 45} 30 84)`);
+
+// The preview follows the chosen options with CSS only, so it needs no JavaScript.
+const css = [
+  ...nailColors.map(({ id, value }) => `.designer:has([value=${id}]:checked){--polish:${value}}`),
+  ...nailShapes.map(({ id }) => `.designer:has([value=${id}]:checked) [data-shape=${id}]{opacity:1;transform:none}`),
+].join('');
+---
+<section aria-labelledby="osmisli-naslov">
+  <div class="wrap">
+    <Heading id="osmisli-naslov">Osmisli svoje nokte</Heading>
+    <form class="designer card reveal" action={bookingPath}>
+      <style is:inline set:html={css}></style>
+      <input type="hidden" name="usluga" value="nail-art" />
+      <svg viewBox="0 8 395 200" role="img" aria-label="Pregled izabranih noktiju">
+        <defs>
+          <linearGradient id="volume"><stop stop-color="#000" stop-opacity=".42" /><stop offset=".2" stop-color="#000" stop-opacity="0" /><stop offset=".42" stop-color="#fff" stop-opacity=".18" /><stop offset=".74" stop-color="#000" stop-opacity=".03" /><stop offset="1" stop-color="#000" stop-opacity=".46" /></linearGradient>
+          <linearGradient id="cuticle" x2="0" y2="1"><stop offset=".8" stop-color="#000" stop-opacity="0" /><stop offset="1" stop-color="#000" stop-opacity=".34" /></linearGradient>
+          <linearGradient id="gloss" x2="0" y2="1"><stop stop-color="#fff" stop-opacity=".95" /><stop offset="1" stop-color="#fff" stop-opacity=".05" /></linearGradient>
+          <linearGradient id="metal" x2="1" y2=".9"><stop offset=".1" stop-color="#000" stop-opacity=".5" /><stop offset=".4" stop-color="#fff" stop-opacity=".35" /><stop offset=".5" stop-color="#fff" stop-opacity=".9" /><stop offset=".6" stop-color="#fff" stop-opacity=".35" /><stop offset=".9" stop-color="#000" stop-opacity=".5" /></linearGradient>
+          <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#8a5a12" /><stop offset=".3" stop-color="#ffe9a3" /><stop offset=".5" stop-color="#c8932c" /><stop offset=".72" stop-color="#fff3c4" /><stop offset="1" stop-color="#94641a" /></linearGradient>
+          <linearGradient id="gem" x2="1" y2="1"><stop stop-color="#fff" /><stop offset=".35" stop-color="#a9ecf5" /><stop offset=".65" stop-color="#e3b9f7" /><stop offset="1" stop-color="#fff2cf" /></linearGradient>
+          <linearGradient id="frost" x2="0" y2="1"><stop stop-color="#c3cbe6" stop-opacity="0" /><stop offset="1" stop-color="#aab6dc" stop-opacity=".85" /></linearGradient>
+          <path id="dust" stroke="#fff" stroke-opacity=".6" stroke-width=".7" stroke-linecap="round" d={dust} />
+          <g id="glitter" stroke-linecap="round"><path fill="url(#frost)" d="M0 40H60V130H0Z" />{glitter.map(({ color, width, d }) => <path stroke={color} stroke-width={width} d={d} />)}</g>
+          <path id="foil" fill="url(#gold)" d={foil} />
+          <g id="crystals" stroke="#fff" stroke-width=".7">
+            <path fill="url(#gem)" d="M30 68C37 75 37 91 30 98 23 91 23 75 30 68Z" /><path fill="none" stroke-opacity=".8" d="M30 68V98M24.500 83H35.500" />
+            {[[30, 62, 2.4], [22, 104, 2.300], [30, 106, 2.800], [38, 103, 2.100], [24, 65, 1.500], [36, 64, 1.700], [30, 113, 1.500]].map(([x, y, r]) => <circle cx={x} cy={y} r={r} fill="url(#gem)" />)}
+          </g>
+          <g id="snowflake" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linecap="round">
+            {snowflake.map((transform, arm) => <g transform={transform}><path d={arm % 2 ? 'M30 84V74' : 'M30 84V68M27 71L30 74 33 71'} /><circle cx="30" cy={arm % 2 ? 73.500 : 67} r="1.500" stroke="none" /></g>)}
+          </g>
+          {nailShapes.map(({ id }) => (
+            <Fragment>
+              <clipPath id={`edge-${id}`}><path d={outlines[id]} /></clipPath>
+              <symbol id={`nail-${id}`} viewBox="0 0 60 130" overflow="visible">
+                <g clip-path={`url(#edge-${id})`}>
+                  <path class="base" d={outlines[id]} />
+                  <path class="tip" d="M0-5H60V84C59 60 46 45 30 45S1 60 0 84Z" />
+                  <path class="metal sheen" fill="url(#metal)" d={outlines[id]} />
+                  <use class="metal" href="#dust" />
+                  <use class="glitter" href="#glitter" />
+                  <use class="foil" href="#foil" />
+                  <path fill="url(#volume)" d={outlines[id]} />
+                  <path fill="url(#cuticle)" d={outlines[id]} />
+                  <path fill="url(#gloss)" opacity=".8" d="M20 42C21 34 23 27 26 22 28 30 26 70 23 96 19 90 18 62 20 42Z" />
+                </g>
+                <use class="crystals" href="#crystals" />
+                <use class="snowflake" href="#snowflake" />
+              </symbol>
+            </Fragment>
+          ))}
+        </defs>
+        {nailShapes.map(({ id }) => (
+          <g data-shape={id}>
+            {fan.map(({ x, y, turn, size, accent }) => (
+              <use href={`#nail-${id}`} width="60" height="130" style={accent ? '--accent:1' : undefined} transform={`translate(${x} ${y}) rotate(${turn} 30 100) scale(${size})`} />
+            ))}
+          </g>
+        ))}
+      </svg>
+      <div class="options">
+        <p>Oblici, boje i stilovi iz Jovaninih radova. Spoji ih kako želiš.</p>
+        <fieldset>
+          <legend>Oblik</legend>
+          {nailShapes.map(({ id, name }, index) => <label class="chip"><input type="radio" name="oblik" value={id} checked={index === 0} />{name}</label>)}
+        </fieldset>
+        <fieldset>
+          <legend>Boja</legend>
+          {nailColors.map(({ id, name, value }, index) => <label class="color" style={`--c:${value}`} title={name}><input type="radio" name="boja" value={id} aria-label={name} checked={index === 0} /></label>)}
+        </fieldset>
+        <fieldset>
+          <legend>Stil</legend>
+          {nailStyles.map(({ id, name }, index) => <label class="chip"><input type="radio" name="stil" value={id} checked={index === 0} />{name}</label>)}
+        </fieldset>
+        <button class="button">Zakaži ovaj izgled<Icon name="arrow" class="arrow" /></button>
+      </div>
+    </form>
+  </div>
+</section>
+
+<style>
+  section { padding-block:clamp(28px,3vw,44px) }
+  .designer { --natural:#ecc4c0; --base:var(--polish); --french:0; --metal:0; --glitter:0; --foil:0; --crystals:0; --snow:0; --accent:0; display:grid; grid-template-columns:1.1fr 1fr; align-items:center; gap:clamp(20px,4vw,56px); margin-top:26px; padding:clamp(20px,3vw,40px); background:radial-gradient(60% 90% at 27% 50%,#5d2a8a99,transparent),linear-gradient(160deg,#1a1026d9,#0c0713e6) }
+  .designer:hover { translate:none }
+  .designer:has([value=frenc]:checked) { --base:var(--natural); --french:1 }
+  .designer:has([value=metalik]:checked) { --metal:1 }
+  .designer:has([value=sljokice]:checked) { --glitter:1 }
+  .designer:has([value=zlato]:checked) { --foil:1 }
+  .designer:has([value=cirkoni]:checked) { --crystals:1 }
+  .designer:has([value=zimski]:checked) { --base:var(--natural); --french:1; --snow:1 }
+  svg[role] { width:100%; overflow:visible; filter:drop-shadow(0 14px 18px #000a) }
+  .base { fill:var(--base) }
+  .tip { fill:var(--polish); opacity:var(--french) }
+  .metal { opacity:var(--metal) }
+  .sheen { mix-blend-mode:overlay }
+  .glitter { opacity:var(--glitter) }
+  .foil { opacity:var(--foil) }
+  .crystals { opacity:calc(var(--crystals)*var(--accent)) }
+  .snowflake { opacity:calc(var(--snow)*var(--accent)) }
+  .base, .tip, .metal, .glitter, .foil, .crystals, .snowflake { transition:fill .45s, opacity .45s }
+  [data-shape] { opacity:0; transform:translateY(16px); transition:opacity .35s, transform .35s }
+  .options { display:grid; gap:18px }
+  .options p { color:#d4c9df; line-height:1.4 }
+  fieldset { display:flex; flex-wrap:wrap; gap:9px }
+  legend { margin-bottom:9px; font-weight:600 }
+  label { position:relative; display:grid; place-items:center; cursor:pointer; transition:border-color .25s, background .25s, box-shadow .25s, scale .25s }
+  label:has(:focus-visible) { outline:3px solid var(--color-lilac); outline-offset:3px }
+  input[type=radio] { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer }
+  .chip { min-height:40px; padding:0 16px; border-radius:99px; border:1px solid #9a7bb880 }
+  .chip:hover { border-color:var(--color-orchid) }
+  .chip:has(:checked) { border-color:var(--color-lilac); background:#5b228f80; box-shadow:0 0 14px #a855f766 }
+  .color { width:40px; height:40px; border-radius:50%; background:radial-gradient(circle at 32% 26%,#ffffff8c,transparent 42%),var(--c); border:1px solid #ffffff59 }
+  .color:hover { scale:1.1 }
+  .color:has(:checked) { box-shadow:0 0 0 3px var(--color-night),0 0 0 5px var(--color-lilac),0 0 18px var(--c) }
+  .button { justify-self:start; margin-top:4px }
+  @media (max-width:800px) { .designer { grid-template-columns:1fr } }
+</style>

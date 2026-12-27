@@ -1,0 +1,50 @@
+---
+import Icon from './Icon.astro';
+import Logo from './Logo.astro';
+import { studio } from '../data/studio';
+
+const year = new Date().getFullYear();
+---
+<footer id="kontakt">
+  <div class="wrap main">
+    <Logo />
+    <ul aria-label="Kontakt">
+      <li><a href={`tel:${studio.phone}`}><Icon name="phone" /><span><b>{studio.phoneLabel}</b><small>Pozovite nas</small></span></a></li>
+      <li><a href={studio.instagram} target="_blank" rel="noopener"><Icon name="instagram" /><span><b>{studio.instagramLabel}</b><small>{studio.owner}</small></span></a></li>
+    </ul>
+    <p class="thanks script">Hvala na poverenju! <Icon name="heart" /></p>
+    <a class="round top" href="#" aria-label="Nazad na vrh"><Icon name="up" /></a>
+  </div>
+  <div class="legal"><p class="wrap"><span>© {year} {studio.name}. Sva prava zadržana.</span><span>Izgledaj savršeno. Uvek. <Icon name="heart" /></span></p></div>
+</footer>
+
+<style>
+  footer { position:relative; background:#07040b; border-top:1px solid #a855f74d }
+  .main :global(.script) { font-size:3.3rem }
+  .main { display:flex; align-items:center; justify-content:space-between; gap:24px; padding-block:26px }
+  ul { display:flex; gap:clamp(16px,2.4vw,48px); padding-inline:clamp(16px,2.4vw,48px); border-inline:1px solid #a855f766 }
+  a { display:flex; align-items:center; gap:14px }
+  ul .icon { width:27px; height:27px; color:var(--color-orchid); transition:scale .3s, filter .3s }
+  a:hover .icon { scale:1.18; filter:drop-shadow(0 0 8px var(--color-orchid)) }
+  b { display:block; font-weight:600; white-space:nowrap }
+  small { color:var(--color-mist); font-size:.8rem }
+  .main .thanks { display:flex; align-items:center; gap:14px; color:var(--color-orchid); font-size:2.2rem; line-height:1; rotate:-4deg; white-space:nowrap }
+  .thanks .icon { width:32px; height:32px; stroke-width:1; animation:heartbeat 2.6s ease-in-out infinite }
+  .legal { border-top:1px solid #a855f74d; font-size:.82rem; color:#d5cbdf }
+  .legal p { display:flex; justify-content:space-between; gap:12px; padding-block:18px }
+  .legal .icon { display:inline; width:14px; height:14px; vertical-align:-2px }
+  .top { display:none }
+  @media (max-width:1140px) {
+    .main { flex-wrap:wrap; justify-content:center }
+    ul { order:3; border:0 }
+  }
+  @media (max-width:800px) {
+    .main .top { display:grid; order:4; width:54px; height:54px }
+    .top .icon { animation:lift 2.2s ease-in-out infinite }
+    @keyframes lift { 50% { transform:translateY(-4px) } }
+  }
+  @media (max-width:640px) {
+    .main, ul, .legal p { flex-direction:column; align-items:center; text-align:center }
+    ul { align-items:start; text-align:left; gap:22px }
+  }
+</style>

@@ -1,0 +1,42 @@
+---
+import Heading from './Heading.astro';
+import Icon from './Icon.astro';
+import { bookingSteps } from '../data/studio';
+---
+<section aria-labelledby="koraci-naslov">
+  <div class="wrap">
+    <Heading id="koraci-naslov">Do novih noktiju u tri koraka</Heading>
+    <ol>
+      {bookingSteps.map(({ title, text, icon }) => (
+        <li class="card reveal">
+          <span class="badge"><Icon name={icon} /></span>
+          <h3>{title}</h3>
+          <p>{text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  section { padding-block:clamp(20px,2vw,32px) }
+  ol { position:relative; display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(14px,2vw,26px); margin-top:58px; counter-reset:step }
+  /* The neon line that joins the steps */
+  ol::before { content:''; position:absolute; top:0; left:16%; right:16%; height:2px; background:linear-gradient(90deg,var(--color-violet),var(--color-lilac),var(--color-violet)); box-shadow:0 0 14px var(--color-orchid); transform-origin:left }
+  li { position:relative; padding:46px 24px 26px; text-align:center; counter-increment:step; background:linear-gradient(160deg,#1a1026,#0c0713) }
+  .badge { position:absolute; top:-34px; left:50%; display:grid; place-items:center; width:68px; height:68px; margin-left:-34px; border-radius:50%; border:1.5px solid var(--color-lilac); background:#160b24; box-shadow:0 0 22px #a855f780,inset 0 0 14px #a855f759; transition:scale .35s, box-shadow .35s }
+  .badge::after { content:counter(step); position:absolute; top:-5px; right:-5px; display:grid; place-items:center; width:25px; height:25px; border-radius:50%; background:var(--color-lilac); color:#150a20; font-size:.88rem; font-weight:600 }
+  li:hover .badge { scale:1.1; box-shadow:0 0 34px #a855f7cc,inset 0 0 14px #a855f759 }
+  .icon { width:31px; height:31px; stroke-width:1.2; color:var(--color-lilac) }
+  h3 { font-size:1.2rem; font-weight:600 }
+  p { margin-top:7px; color:#d4c9df; line-height:1.45; text-wrap:balance }
+  @supports (animation-timeline:view()) {
+    ol::before { animation:grow linear both; animation-timeline:view(); animation-range:entry 100% cover 42% }
+    @keyframes grow { from { transform:scaleX(0) } }
+  }
+  @media (max-width:800px) {
+    ol { grid-template-columns:1fr; gap:54px }
+    ol::before { left:50%; right:auto; top:0; bottom:60px; width:2px; height:auto; transform-origin:top }
+    @keyframes grow { from { transform:scale(1,0) } }
+  }
+</style>

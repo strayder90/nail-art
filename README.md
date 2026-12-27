@@ -14,6 +14,17 @@ docker compose up -d
 
 Then open http://localhost:4330. The page updates by itself when you change a file. Stop it with `docker compose down`.
 
+## Change the content
+
+| What | Where |
+|---|---|
+| Name, phone, Instagram, services, booking steps, nail colors and styles | `src/data/studio.ts` |
+| Gallery photos and their descriptions | `src/assets/photos/` and `src/data/works.ts` |
+| The sections of the pages | `src/components/` |
+| Colors and shared styles | `src/styles/global.css` |
+
+Bookings open WhatsApp with a message to the phone number in `studio.ts`. The site itself stores nothing.
+
 ## Checks
 
 ```bash

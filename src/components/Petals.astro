@@ -1,0 +1,27 @@
+---
+import { Image } from 'astro:assets';
+import large from '../assets/photos/petal-1.webp';
+import small from '../assets/photos/petal-2.webp';
+import folded from '../assets/photos/petal-3.webp';
+
+// The petals along both edges of the page, as in the design. "top" is where each one is in this block.
+const petals = [
+  { src: small, side: 'left', offset: '1.2vw', top: '0%', width: 40, turn: '-38deg', time: 9 },
+  { src: folded, side: 'left', offset: '-14px', top: '30%', width: 74, turn: '9deg', time: 12 },
+  { src: small, side: 'right', offset: '2vw', top: '5%', width: 44, turn: '34deg', time: 8 },
+  { src: large, side: 'right', offset: '-14px', top: '18%', width: 86, turn: '-7deg', time: 13 },
+  { src: small, side: 'right', offset: '3vw', top: '62%', width: 46, turn: '-60deg', time: 10 },
+];
+---
+{petals.map(({ src, side, offset, top, width, turn, time }) => (
+  <span class="decor" style={`${side}:${offset};top:${top};width:${width}px;transform-origin:${side} top;--turn:${turn};--dx:${side === 'left' ? '' : '-'}9px;animation-duration:${time}s`}>
+    <Image src={src} alt="" width={width * 2} />
+  </span>
+))}
+
+<style>
+  span { animation:sway ease-in-out infinite }
+  img { width:100%; height:auto }
+  @media (max-width:1300px) { span { scale:.62 } }
+  @media (max-width:800px) { span { opacity:.55 } }
+</style>

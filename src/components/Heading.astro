@@ -1,0 +1,5 @@
+---
+interface Props { id?: string }
+const { id } = Astro.props;
+---
+<h2 class="line-heading reveal" id={id}><span><slot /></span></h2>

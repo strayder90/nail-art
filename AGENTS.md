@@ -2,6 +2,8 @@
 
 Static site built with Astro, Tailwind and TypeScript. Use React only for parts that need interaction. A push to `master` goes straight to the live site, so do not commit, push or deploy unless asked.
 
+All visible text is in Serbian, in Latin script. Contact details, services and booking steps are in `src/data/studio.ts`. The fonts in `src/assets/fonts` contain only Latin and Serbian letters.
+
 ## Tests are part of every change
 
 Add or update tests in the same change as the code, without being asked:

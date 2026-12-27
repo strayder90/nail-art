@@ -1,0 +1,38 @@
+---
+import { Image } from 'astro:assets';
+import diamond from '../assets/photos/diamond.webp';
+import silk from '../assets/photos/silk-right.webp';
+import Icon from './Icon.astro';
+import { bookingPath } from '../data/studio';
+---
+<section aria-labelledby="termin-naslov">
+  <Image class="decor diamond" src={diamond} alt="" widths={[276, 552]} sizes="(max-width: 700px) 62vw, 24vw" />
+  <Image class="decor silk" src={silk} alt="" widths={[201, 402]} sizes="(max-width: 700px) 50vw, 20vw" />
+  <div class="banner reveal">
+    <Icon name="calendar" />
+    <div>
+      <h2 id="termin-naslov">Zakažite svoj termin već danas!</h2>
+      <p>Jer lepi nokti nisu luksuz – već osećaj.</p>
+    </div>
+    <a class="button" href={bookingPath}>Zakaži termin<Icon name="arrow" class="arrow" /></a>
+  </div>
+</section>
+
+<style>
+  @property --angle { syntax:'<angle>'; inherits:false; initial-value:0deg }
+  section { position:relative; isolation:isolate; padding-block:46px 34px }
+  .diamond { left:-1vw; bottom:0; z-index:-1; mask:linear-gradient(90deg,#000 62%,transparent) intersect,linear-gradient(180deg,transparent,#000 30%); width:max(24vw,240px); height:auto; transform-origin:0 100%; animation:silk 13s ease-in-out infinite }
+  .silk { right:-1vw; bottom:0; z-index:-1; mask:linear-gradient(270deg,#000 55%,transparent) intersect,linear-gradient(180deg,transparent,#000 38%); width:max(20vw,200px); height:auto; transform-origin:100% 100%; --dx:-1.5%; animation:silk 11s ease-in-out infinite }
+  .banner { display:flex; align-items:center; gap:clamp(16px,3vw,42px); width:min(61%,780px); margin-inline:auto; padding:20px clamp(18px,3vw,42px); border-radius:28px; border:1.5px solid transparent; background:linear-gradient(#0b0612,#0b0612) padding-box,conic-gradient(from var(--angle),#7a35b8,#7a35b8 62%,#f6e6ff 78%,#7a35b8 94%) border-box; box-shadow:0 0 34px #8b3fd159; animation:orbit 6s linear infinite }
+  @keyframes orbit { to { --angle:360deg } }
+  .banner > .icon { width:42px; height:42px; stroke-width:1.2; color:var(--color-orchid) }
+  h2 { font-size:clamp(1.35rem,1.9vw,1.6rem) }
+  p { margin-top:2px; color:#e0d5ea }
+  .button { margin-left:auto }
+  @media (max-width:1040px) { .banner { width:min(90%,720px) } section { padding-bottom:110px } }
+  @media (max-width:700px) {
+    .banner { flex-direction:column; text-align:center }
+    .button { margin:0 }
+    section { padding-bottom:44vw }
+  }
+</style>
