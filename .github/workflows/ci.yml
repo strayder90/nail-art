@@ -1,0 +1,129 @@
+name: Check and deploy
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A new commit replaces the running checks of a pull request. A run on master, which deploys, is never cut off.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  ASTRO_TELEMETRY_DISABLED: '1'
+
+jobs:
+  unit:
+    name: Lint, types and unit tests (90% coverage)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - &checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - &node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - &install
+        run: npm ci --no-audit
+      - run: npm audit --audit-level=high
+      - run: npm run lint
+      - run: npm test
+
+  playwright:
+    name: Playwright (${{ matrix.engine }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { engine: chromium, projects: --project=chrome --project=android }
+          - { engine: firefox, projects: --project=firefox }
+          - { engine: webkit, projects: --project=safari --project=iphone }
+    steps:
+      - *checkout
+      - *node
+      - *install
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - &build
+        run: npm run build
+      - run: npm run test:e2e -- ${{ matrix.projects }}
+      - if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-${{ matrix.engine }}
+          path: .playwright/report
+          include-hidden-files: true
+          retention-days: 7
+
+  lighthouse:
+    name: Lighthouse (mobile and desktop)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - *checkout
+      - *node
+      - *install
+      - run: npx playwright install --with-deps chromium
+      - *build
+      - run: npm run test:lighthouse
+      - if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: lighthouse
+          path: .playwright/lighthouse
+          include-hidden-files: true
+          retention-days: 7
+
+  deploy:
+    name: Deploy to Firebase Hosting
+    # Only master goes online, and only after every check passed.
+    needs: [unit, playwright, lighthouse]
+    if: github.ref == 'refs/heads/master' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: production
+      url: https://nail-art-24ce8.web.app
+    env:
+      SITE_URL: https://nail-art-24ce8.web.app
+      FIREBASE_CLI: firebase-tools@16.0.1
+    steps:
+      - *checkout
+      - *node
+      - *install
+      - *build
+      - name: Download the Firebase CLI
+        run: npx --yes "$FIREBASE_CLI" --version
+      - name: Deploy
+        env:
+          SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_NAIL_ART }}
+        run: |
+          if [ -z "$SERVICE_ACCOUNT" ]; then
+            echo "::error::Add the repository secret FIREBASE_SERVICE_ACCOUNT_NAIL_ART."
+            exit 1
+          fi
+          export GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/firebase-key.json"
+          trap 'rm -f "$GOOGLE_APPLICATION_CREDENTIALS"' EXIT
+          (umask 077 && printf '%s' "$SERVICE_ACCOUNT" > "$GOOGLE_APPLICATION_CREDENTIALS")
+          npx --yes "$FIREBASE_CLI" deploy --only hosting --project nail-art-24ce8 --non-interactive
+      - name: Check that the site shows this build
+        run: |
+          for _ in 1 2 3 4 5 6; do
+            if curl -fsS "$SITE_URL/" | cmp - dist/index.html; then
+              echo "Deployed ${GITHUB_SHA::7} to $SITE_URL" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::$SITE_URL does not show this build."
+          exit 1

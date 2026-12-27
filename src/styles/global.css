@@ -1,0 +1,7 @@
+@import 'tailwindcss';
+
+@theme {
+  --color-night: #0b0710;
+  --color-pearl: #f4eefb;
+  --color-orchid: #b57bff;
+}

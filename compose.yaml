@@ -1,0 +1,34 @@
+name: nail-art
+
+services:
+  # Local preview with live reload: http://localhost:4330
+  site:
+    image: node:24
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    init: true
+    restart: unless-stopped
+    working_dir: /site
+    environment:
+      HOME: /tmp
+      ASTRO_TELEMETRY_DISABLED: "1"
+    ports:
+      - "127.0.0.1:4330:4330"
+    volumes:
+      - .:/site
+    command: sh -ec "npm ci --no-audit && exec npm run dev -- --host 0.0.0.0 --port 4330"
+
+  # All checks, with the same browsers as on GitHub: docker compose run --rm checks
+  checks:
+    image: mcr.microsoft.com/playwright:v1.66.1-noble
+    profiles: ["checks"]
+    user: "${LOCAL_UID:-1000}:${LOCAL_GID:-1000}"
+    init: true
+    shm_size: 1gb
+    working_dir: /site
+    environment:
+      HOME: /tmp
+      ASTRO_TELEMETRY_DISABLED: "1"
+    volumes:
+      - .:/site
+    # Installs only when something is missing, because the local preview uses the same node_modules.
+    command: sh -ec "npm ls --all > /dev/null 2>&1 || npm ci --no-audit; npm run check"
