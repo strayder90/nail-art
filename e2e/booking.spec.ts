@@ -49,3 +49,15 @@ test('the X opens the home page for a visitor who came straight to the form', as
   await page.getByRole('link', { name: 'Otkaži i zatvori' }).click();
   await expect(page).toHaveURL('/');
 });
+
+test('the date field stays as wide as the other fields on an iPhone', async ({ page }) => {
+  const date = page.getByLabel('Datum');
+  await expect(date).toBeEnabled();
+  // A real iPhone sizes a date field with its native look this way, whatever our CSS says. Test browsers do not.
+  await date.evaluate((field: HTMLElement) => {
+    if (getComputedStyle(field).appearance !== 'none') field.style.boxSizing = 'content-box';
+  });
+  const [dateBox, nameBox] = [await date.boundingBox(), await page.getByLabel('Ime').boundingBox()];
+  expect(dateBox!.width).toBeCloseTo(nameBox!.width, 0);
+  expect(dateBox!.height).toBeCloseTo(nameBox!.height, 0);
+});
